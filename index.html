@@ -627,6 +627,49 @@ function escapeHTML(text) {
     }[char];
   });
 }
+function startVoiceSearch() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice Search is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  document.getElementById("voiceStatus").textContent =
+    "🎙️ Listening... Speak now.";
+
+  recognition.onresult = function(event) {
+    const spokenText =
+      event.results[0][0].transcript;
+
+    document.getElementById("searchInput").value =
+      spokenText;
+
+    document.getElementById("voiceStatus").textContent =
+      "You said: " + spokenText;
+
+    searchPlaces(spokenText);
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("voiceStatus").textContent =
+      "Voice search failed. Please try again.";
+  };
+
+  recognition.onend = function() {
+    console.log("Voice recognition ended.");
+  };
+
+  recognition.start();
+  }
 </script>
 
 </body>
