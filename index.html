@@ -1,1 +1,779 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>GLOBE ONE - Explore The World</title><meta name="description" content="GLOBE ONE - Explore countries, cities, businesses and places around the world from one place."><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
+:root {
+  --bg:#f3f7ff;
+  --card:#ffffff;
+  --text:#17233d;
+  --muted:#64748b;
+  --primary:#1769ff;
+  --border:#dce6f5;
+  --shadow:0 8px 25px rgba(20,50,100,0.08);
+}
 
+body.dark {
+  --bg:#081426;
+  --card:#12233c;
+  --text:#f1f5ff;
+  --muted:#a8b7ce;
+  --primary:#4d91ff;
+  --border:#263d5d;
+  --shadow:0 8px 25px rgba(0,0,0,0.2);
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:0.3s;
+}
+
+button,input {
+  font-family:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+/* WELCOME SCREEN */
+
+#welcome {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:linear-gradient(135deg,#061a3a,#0758b8,#1688e8);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+}
+
+.welcome-box {
+  max-width:550px;
+}
+
+.welcome-logo {
+  font-size:55px;
+  margin-bottom:15px;
+}
+
+.welcome-box h1 {
+  font-size:38px;
+  margin-bottom:15px;
+}
+
+.welcome-box p {
+  line-height:1.7;
+  margin-bottom:25px;
+  color:#e0edff;
+}
+
+.welcome-box button {
+  border:none;
+  background:white;
+  color:#0758b8;
+  padding:14px 30px;
+  border-radius:30px;
+  font-size:16px;
+  font-weight:bold;
+}
+
+/* HEADER */
+
+header {
+  background:var(--card);
+  padding:17px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  box-shadow:var(--shadow);
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:bold;
+  color:var(--primary);
+}
+
+.logo span {
+  color:var(--text);
+}
+
+nav {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+nav a {
+  color:var(--text);
+  text-decoration:none;
+  font-size:14px;
+}
+
+.theme-btn {
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+  padding:9px 13px;
+  border-radius:20px;
+}
+
+/* HERO */
+
+.hero {
+  text-align:center;
+  padding:65px 15px 45px;
+  background:linear-gradient(135deg,#0b3c82,#087ce0);
+  color:white;
+}
+
+.hero h1 {
+  font-size:38px;
+  margin-bottom:15px;
+}
+
+.hero p {
+  font-size:16px;
+  color:#e3efff;
+  line-height:1.6;
+}
+
+.search-box {
+  max-width:850px;
+  margin:28px auto 10px;
+  display:flex;
+  gap:10px;
+  background:white;
+  padding:9px;
+  border-radius:15px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.15);
+}
+
+.search-box input {
+  flex:1;
+  min-width:0;
+  border:none;
+  outline:none;
+  padding:13px;
+  font-size:15px;
+  color:#17233d;
+}
+
+.search-btn {
+  background:#1769ff;
+  color:white;
+  border:none;
+  padding:13px 20px;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.voice-btn {
+  width:55px;
+  min-width:55px;
+  height:55px;
+  border:none;
+  border-radius:12px;
+  background:#e7f0ff;
+  color:#0758b8;
+  font-size:25px;
+}
+
+.voice-status {
+  font-size:13px;
+  color:#e3efff;
+  min-height:20px;
+}
+
+/* GENERAL SECTIONS */
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:35px 18px;
+}
+
+.section-title {
+  font-size:25px;
+  margin-bottom:20px;
+}
+
+.categories {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:15px;
+}
+
+.category {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px 10px;
+  text-align:center;
+  box-shadow:var(--shadow);
+  transition:0.2s;
+  color:var(--text);
+  font-weight:bold;
+}
+
+.category:hover {
+  transform:translateY(-4px);
+  border-color:var(--primary);
+}
+
+.category div {
+  font-size:30px;
+  margin-bottom:10px;
+}
+
+/* MAP */
+
+#map {
+  height:500px;
+  min-height:500px;
+  width:100%;
+  border-radius:18px;
+  border:1px solid var(--border);
+  z-index:1;
+  margin-top:20px;
+  box-shadow:var(--shadow);
+}
+
+/* RESULTS */
+
+#results {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+.result-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:17px;
+  border-radius:13px;
+  box-shadow:var(--shadow);
+}
+
+.result-card h3 {
+  font-size:16px;
+  margin-bottom:9px;
+}
+
+.result-card p {
+  font-size:13px;
+  line-height:1.6;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.result-card button {
+  background:var(--primary);
+  color:white;
+  border:none;
+  padding:9px 14px;
+  border-radius:8px;
+}
+
+.status {
+  color:var(--muted);
+  padding:15px 0;
+  line-height:1.6;
+}
+
+/* FOOTER */
+
+footer {
+  background:#071a35;
+  color:white;
+  text-align:center;
+  padding:28px 15px;
+  margin-top:30px;
+  line-height:1.8;
+}
+
+footer p {
+  color:#c4d5ed;
+  font-size:13px;
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+  header {
+    flex-direction:column;
+  }
+
+  nav {
+    justify-content:center;
+    gap:13px;
+  }
+
+  .hero {
+    padding:45px 12px 35px;
+  }
+
+  .hero h1 {
+    font-size:29px;
+  }
+
+  .search-box {
+    flex-wrap:wrap;
+  }
+
+  .search-box input {
+    flex-basis:100%;
+  }
+
+  .search-btn {
+    flex:1;
+  }
+
+  #map {
+    height:400px;
+    min-height:400px;
+  }
+}
+</style></head><body><!-- WELCOME SCREEN --><div id="welcome">
+  <div class="welcome-box">
+    <div class="welcome-logo">🌍</div>
+    <h1>GLOBE ONE</h1>
+    <h2>Explore The World</h2>
+    <p>
+      Namaste! GLOBE ONE mein aapka swagat hai.
+      Duniya ke deshon, shahron, gaon aur alag-alag jagahon
+      ko ek hi jagah se explore kijiye.
+    </p>
+    <button onclick="enterSite()">Explore Now →</button>
+  </div>
+</div><!-- HEADER --><header>
+  <div class="logo">🌍 GLOBE <span>ONE</span></div>  <nav>
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#worldmap">World Map</a>
+    <a href="#about">About</a>
+    <button class="theme-btn" onclick="toggleTheme()">🌙 Theme</button>
+  </nav>
+</header><!-- HERO --><section class="hero" id="home">
+  <h1>Explore The World 🌍</h1>  <p>
+    Search countries, cities, villages, shops,
+    schools, hospitals and more.
+  </p>  <div class="search-box">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="Search any place in the world..."
+      onkeydown="if(event.key==='Enter') searchPlaces()"
+    ><button class="voice-btn"
+  type="button"
+  onclick="startVoiceSearch()"
+  aria-label="Voice Search">🎙️</button>
+
+<button class="search-btn"
+  type="button"
+  onclick="searchPlaces()">Search 🔍</button>
+
+  </div>  <p id="voiceStatus" class="voice-status" aria-live="polite">
+    Type a place or tap the microphone to speak.
+  </p>
+</section><!-- CATEGORIES --><section class="container" id="categories">  <h2 class="section-title">Explore Categories</h2>  <div class="categories"><button class="category" onclick="chooseCategory('Schools')">
+  <div>🏫</div>Schools
+</button>
+
+<button class="category" onclick="chooseCategory('CBSE Coaching')">
+  <div>📚</div>CBSE Coaching
+</button>
+
+<button class="category" onclick="chooseCategory('Hospitals')">
+  <div>🏥</div>Hospitals
+</button>
+
+<button class="category" onclick="chooseCategory('Medical Stores')">
+  <div>💊</div>Medical Stores
+</button>
+
+<button class="category" onclick="chooseCategory('Restaurants')">
+  <div>🍽️</div>Restaurants
+</button>
+
+<button class="category" onclick="chooseCategory('Hotels')">
+  <div>🏨</div>Hotels
+</button>
+
+<button class="category" onclick="chooseCategory('Shopping Malls')">
+  <div>🛍️</div>Shopping
+</button>
+
+<button class="category" onclick="chooseCategory('Banks')">
+  <div>🏦</div>Banks
+</button>
+
+<button class="category" onclick="chooseCategory('ATMs')">
+  <div>💳</div>ATMs
+</button>
+
+<button class="category" onclick="chooseCategory('Companies')">
+  <div>🏢</div>Companies
+</button>
+
+<button class="category" onclick="chooseCategory('Tourist Places')">
+  <div>📸</div>Tourist Places
+</button>
+
+<button class="category" onclick="chooseCategory('Railway Stations')">
+  <div>🚆</div>Railway Stations
+</button>
+
+  </div>
+</section><!-- WORLD MAP --><section class="container" id="worldmap">  <h2 class="section-title">🗺️ Explore World Map</h2>  <p class="status">
+    Map par kisi jagah ko select karke uski location ke baare mein jaan sakte hain.
+  </p>  <div id="map"></div></section><!-- SEARCH RESULTS --><section class="container">  <h2 class="section-title">🔍 Search Results</h2>  <p id="resultStatus" class="status">
+    Search a place to see available results here.
+  </p>  <div id="results"></div></section><!-- ABOUT --><section class="container" id="about">  <h2 class="section-title">About GLOBE ONE</h2>  <p class="status">
+    GLOBE ONE is a world exploration platform concept.
+    It helps users search for places around the world
+    and explore locations through an interactive map.
+    Search coverage depends on available map and location data.
+  </p></section><!-- FOOTER --><footer>
+  <h2>🌍 GLOBE ONE</h2>
+  <p>Explore The World From One Place</p>
+  <p>Designed with care</p>
+  <p>© 2026 GLOBE ONE. All Rights Reserved.</p>
+</footer><!-- LEAFLET MAP SCRIPT --><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+
+/* WELCOME SCREEN */
+
+function enterSite() {
+  document.getElementById("welcome").style.display = "none";
+
+  localStorage.setItem("globeWelcomeSeen", "yes");
+
+  setTimeout(function() {
+    map.invalidateSize();
+  }, 300);
+}
+
+if (localStorage.getItem("globeWelcomeSeen") === "yes") {
+  document.getElementById("welcome").style.display = "none";
+}
+
+/* DARK AND LIGHT MODE */
+
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+
+  const isDark = document.body.classList.contains("dark");
+
+  localStorage.setItem("globeTheme", isDark ? "dark" : "light");
+}
+
+if (localStorage.getItem("globeTheme") === "dark") {
+  document.body.classList.add("dark");
+}
+
+/* MAP INITIALIZATION */
+
+const map = L.map("map").setView([20, 0], 2);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  maxZoom:19
+}).addTo(map);
+
+let markers = [];
+
+/* CLEAR OLD MARKERS */
+
+function clearMarkers() {
+  markers.forEach(function(marker) {
+    map.removeLayer(marker);
+  });
+
+  markers = [];
+}
+
+/* SEARCH API REQUEST LIMIT */
+
+let lastRequestTime = 0;
+
+async function fetchLocationData(url) {
+  const now = Date.now();
+  const wait = Math.max(0, 1100 - (now - lastRequestTime));
+
+  if (wait > 0) {
+    await new Promise(resolve => setTimeout(resolve, wait));
+  }
+
+  lastRequestTime = Date.now();
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("Location service is temporarily unavailable.");
+  }
+
+  return await response.json();
+}
+
+/* GLOBAL PLACE SEARCH */
+
+async function searchPlaces(query) {
+
+  const input = document.getElementById("searchInput");
+
+  const search = (query || input.value).trim();
+
+  const resultsBox = document.getElementById("results");
+  const status = document.getElementById("resultStatus");
+
+  if (!search) {
+    status.textContent = "Please enter a place name to search.";
+    resultsBox.innerHTML = "";
+    return;
+  }
+
+  input.value = search;
+
+  status.textContent = "Searching worldwide... 🌍";
+  resultsBox.innerHTML = "";
+
+  clearMarkers();
+
+  const url =
+    "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q=" +
+    encodeURIComponent(search);
+
+  try {
+
+    const data = await fetchLocationData(url);
+
+    if (!data || data.length === 0) {
+      status.textContent =
+        "No results found. Try another spelling or add city and country.";
+      return;
+    }
+
+    status.textContent =
+      data.length + " location result(s) found.";
+
+    data.forEach(function(place, index) {
+
+      const lat = Number(place.lat);
+      const lon = Number(place.lon);
+
+      const marker = L.marker([lat, lon]).addTo(map);
+
+      marker.bindPopup(
+        "<b>" + escapeHTML(place.display_name) + "</b>"
+      );
+
+      markers.push(marker);
+
+      const card = document.createElement("div");
+      card.className = "result-card";
+
+      const title = document.createElement("h3");
+      title.textContent = (index + 1) + ". " + place.name;
+
+      const address = document.createElement("p");
+      address.textContent = place.display_name;
+
+      const button = document.createElement("button");
+      button.textContent = "View on Map";
+
+      button.onclick = function() {
+        map.setView([lat, lon], 15);
+        marker.openPopup();
+        document.getElementById("worldmap").scrollIntoView({
+          behavior:"smooth"
+        });
+      };
+
+      card.appendChild(title);
+      card.appendChild(address);
+      card.appendChild(button);
+
+      resultsBox.appendChild(card);
+
+    });
+
+    const first = data[0];
+
+    map.setView(
+      [Number(first.lat), Number(first.lon)],
+      5
+    );
+
+  } catch(error) {
+
+    status.textContent =
+      "Search failed. Please check your internet and try again.";
+
+    console.error(error);
+
+  }
+}
+
+/* CATEGORY SEARCH */
+
+function chooseCategory(category) {
+
+  document.getElementById("searchInput").value = category;
+
+  document.getElementById("home").scrollIntoView({
+    behavior:"smooth"
+  });
+
+  searchPlaces(category);
+}
+
+/* MAP CLICK - FIND LOCATION */
+
+map.on("click", async function(event) {
+
+  const lat = event.latlng.lat;
+  const lon = event.latlng.lng;
+
+  const status = document.getElementById("resultStatus");
+  const resultsBox = document.getElementById("results");
+
+  status.textContent = "Finding selected location...";
+
+  resultsBox.innerHTML = "";
+
+  const url =
+    "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+    lat +
+    "&lon=" +
+    lon;
+
+  try {
+
+    const data = await fetchLocationData(url);
+
+    if (!data || !data.display_name) {
+      status.textContent = "Location details not available.";
+      return;
+    }
+
+    status.textContent = "Selected map location:";
+
+    const card = document.createElement("div");
+    card.className = "result-card";
+
+    const title = document.createElement("h3");
+    title.textContent = "📍 Selected Location";
+
+    const address = document.createElement("p");
+    address.textContent = data.display_name;
+
+    card.appendChild(title);
+    card.appendChild(address);
+
+    resultsBox.appendChild(card);
+
+    L.popup()
+      .setLatLng(event.latlng)
+      .setContent(escapeHTML(data.display_name))
+      .openOn(map);
+
+  } catch(error) {
+
+    status.textContent =
+      "Could not load this location. Please try again.";
+
+    console.error(error);
+
+  }
+
+});
+
+/* SAFE TEXT DISPLAY */
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, function(character) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[character];
+  });
+}
+
+/* VOICE SEARCH */
+
+function startVoiceSearch() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  const voiceStatus =
+    document.getElementById("voiceStatus");
+
+  if (!SpeechRecognition) {
+    voiceStatus.textContent =
+      "Voice Search is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  voiceStatus.textContent =
+    "🎙️ Listening... Speak now.";
+
+  recognition.onresult = function(event) {
+
+    const spokenText =
+      event.results[0][0].transcript;
+
+    document.getElementById("searchInput").value =
+      spokenText;
+
+    voiceStatus.textContent =
+      "You said: " + spokenText;
+
+    searchPlaces(spokenText);
+
+  };
+
+  recognition.onerror = function() {
+
+    voiceStatus.textContent =
+      "Voice search failed. Please try again.";
+
+  };
+
+  recognition.onend = function() {
+    console.log("Voice recognition ended.");
+  };
+
+  recognition.start();
+
+}
+
+</script></body>
+  </html>
